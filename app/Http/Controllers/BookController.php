@@ -2,168 +2,126 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Book;
 use App\Models\Author;
+use App\Models\Book;
+use Illuminate\Http\Request;
 
 class BookController extends Controller
 {
-
-
     public function index()
     {
-        // Récupère tous les livres
-        $books = Book::all();
-
-        // Récupère tous les auteurs pour le formulaire de création
+        $books = Book::with('author')->get();
         $authors = Author::all();
 
-        // Passe les livres et les auteurs à la vue
         return view('admin.books.index', compact('books', 'authors'));
     }
 
     public function create()
     {
-        $authors = Author::all(); // Récupère tous les auteurs
+        $authors = Author::all();
+
         return view('admin.books.create', compact('authors'));
     }
 
-
-
-
     public function store(Request $request)
-{
-    // Valider les données du formulaire
-    $validatedData = $request->validate([
-        'title' => 'required|string|max:255',
-        'author_id' => 'required|exists:authors,id',
-        'genre' => 'required|string|max:255',
-        'publication_date' => 'required|date',
-        'available' => 'required|boolean',
-    ]);
-
-    // Créer le livre
-    $book = new Book($validatedData);
-    $book->save();
-
-    return redirect()->route('admin.books.index')->with('success', 'Livre ajouté avec succès.');
-}
-
-
-
-public function availableBooks()
     {
-        // Récupère uniquement les livres disponibles
-        $availableBooks = Book::where('available', true)->get();
+        $validatedData = $request->validate([
+            'title' => 'required|string|max:255',
+            'author_id' => 'required|exists:authors,id',
+            'genre' => 'required|string|max:255',
+            'publication_date' => 'required|date',
+            'available' => 'required|boolean',
+        ]);
 
-        // Passe les livres disponibles à la vue
+        Book::create($validatedData);
+
+        return redirect()->route('admin.books.index')->with('success', 'Livre ajoute avec succes.');
+    }
+
+    public function availableBooks()
+    {
+        $availableBooks = Book::with('author')
+            ->where('available', true)
+            ->latest()
+            ->get();
+
         return view('books.available', compact('availableBooks'));
     }
 
+    public function update(Request $request, Book $book)
+    {
+        $validatedData = $request->validate([
+            'title' => 'required|string|max:255',
+            'author_id' => 'required|exists:authors,id',
+            'genre' => 'required|string|max:255',
+            'publication_date' => 'required|date',
+        ]);
 
+        $book->title = $validatedData['title'];
+        $book->author_id = $validatedData['author_id'];
+        $book->genre = $validatedData['genre'];
+        $book->publication_date = $validatedData['publication_date'];
+        $book->available = $request->has('available');
+        $book->save();
 
-
-
-// public function update(Request $request, Book $book)
-// {
-//     $request->validate([
-//         'title' => 'required|string|max:255',
-//         'author_id' => 'required|exists:authors,id',
-//         'genre' => 'required|string|max:255',
-//         'publication_date' => 'required|date',
-//         'available' => 'nullable|boolean',
-//     ]);
-
-//     $book->update($request->all());
-
-//     return redirect()->route('admin.books.index')->with('success', 'Livre mis à jour avec succès !');
-// }
-
-public function update(Request $request, Book $book)
-{
-    $validatedData = $request->validate([
-        'title' => 'required|string|max:255',
-        'author_id' => 'required|exists:authors,id',
-        'genre' => 'required|string|max:255',
-        'publication_date' => 'required|date',
-    ]);
-
-    // Mettre à jour explicitement les champs un par un
-    $book->title = $validatedData['title'];
-    $book->author_id = $validatedData['author_id'];
-    $book->genre = $validatedData['genre'];
-    $book->publication_date = $validatedData['publication_date'];
-
-    // Ici on force la valeur de 'available' à être booléenne
-    $book->available = $request->has('available') ? true : false;
-
-    // Sauvegarder les modifications
-    $book->save();
-
-    return redirect()->route('admin.books.index')->with('success', 'Livre mis à jour avec succès !');
-}
-
+        return redirect()->route('admin.books.index')->with('success', 'Livre mis a jour avec succes.');
+    }
 
     public function edit(Book $book)
     {
         $authors = Author::all();
+
         return view('admin.books.edit', compact('book', 'authors'));
     }
 
     public function destroy(Book $book)
     {
         $book->delete();
-        return redirect()->route('admin.books.index')->with('success', 'Livre supprimé avec succès !');
+
+        return redirect()->route('admin.books.index')->with('success', 'Livre supprime avec succes.');
     }
 
-// fonction pour afficher la liste des livres emprenter et disponible
-public function management()
-{
-    // Récupérer les livres empruntés avec pagination
-    $borrowedBooks = Book::whereHas('loans', function($query) {
-        $query->whereNull('return_date');
-    })->paginate(10);
+    public function management()
+    {
+        $borrowedBooks = Book::with(['author', 'loans'])
+            ->whereHas('loans', function ($query) {
+                $query->whereNull('return_date');
+            })
+            ->paginate(10);
 
-    // Récupérer les livres disponibles avec pagination
-    $availableBooks = Book::whereDoesntHave('loans', function($query) {
-        $query->whereNull('return_date');
-    })->paginate(10); // Changez le nombre ici selon vos besoins
+        $availableBooks = Book::with('author')
+            ->whereDoesntHave('loans', function ($query) {
+                $query->whereNull('return_date');
+            })
+            ->paginate(10);
 
-    return view('admin.books.books_management', compact('borrowedBooks', 'availableBooks'));
-}
+        return view('admin.books.books_management', compact('borrowedBooks', 'availableBooks'));
+    }
 
-
-
-
-//Méthode pour rechercher et filtrer les livres
     public function rechercheF(Request $request)
     {
         $query = $request->input('query');
         $filter = $request->input('filter');
 
-        $books = Book::query();
+        $books = Book::with('author');
 
-        // Recherche par titre, auteur, et genre
         if ($query) {
-            $books->where('title', 'like', '%' . $query . '%')
-                ->orWhereHas('author', function ($q) use ($query) {
-                    $q->where('name', 'like', '%' . $query . '%');
-                })
-                ->orWhere('genre', 'like', '%' . $query . '%');
+            $books->where(function ($builder) use ($query) {
+                $builder->where('title', 'like', '%' . $query . '%')
+                    ->orWhereHas('author', function ($authorQuery) use ($query) {
+                        $authorQuery->where('name', 'like', '%' . $query . '%');
+                    })
+                    ->orWhere('genre', 'like', '%' . $query . '%');
+            });
         }
 
-        // Filtrage par disponibilité
         if ($filter === 'available') {
-            $books->whereDoesntHave('loans', function ($q) {
-                $q->whereNull('return_date');
-            });
+            $books->where('available', true);
         } elseif ($filter === 'borrowed') {
-            $books->whereHas('loans', function ($q) {
-                $q->whereNull('return_date');
-            });
+            $books->where('available', false);
         }
 
-        $books = $books->get();
+        $books = $books->latest()->get();
 
         return view('books.rechercheF', compact('books'));
     }

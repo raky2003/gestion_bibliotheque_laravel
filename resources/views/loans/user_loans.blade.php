@@ -1,42 +1,58 @@
-<!-- resources/views/loans/user_loans.blade.php -->
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <h1 class="mb-4">Mes Emprunts</h1>
+    <section class="hero-panel fade-up">
+        <span class="hero-kicker">Suivi des emprunts</span>
+        <h2>Gardez la maitrise de vos retours.</h2>
+        <p>Visualisez vos livres en cours, leurs dates d'emprunt et retournez-les en un clic.</p>
+    </section>
 
     @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
+        <div class="alert alert-success fade-up">{{ session('success') }}</div>
     @endif
 
-    <table class="table table-hover">
-        <thead class="thead-dark">
-            <tr>
-                <th>Titre du Livre</th>
-                <th>Date d'Emprunt</th>
-                <th>Date de Retour</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach ($userLoans as $loan)
-                <tr>
-                    <td>{{ $loan->book->title }}</td>
-                    <td>{{ $loan->loan_date->format('d/m/Y') }}</td>
-                    <td>{{ $loan->return_date ? $loan->return_date->format('d/m/Y') : 'Non retourné' }}</td>
-                    @if (!$loan->return_date)
-                        <td>
-                            <form action="{{ route('loans.return', $loan->id) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="btn btn-primary btn-sm">Retourner</button>
-                            </form>
-                        </td>
-                    @endif
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
+    <section class="section-heading">
+        <div>
+            <h3>Mes emprunts actifs</h3>
+            <p class="muted mb-0">{{ $userLoans->count() }} emprunt(s) actuellement en cours.</p>
+        </div>
+        <a href="{{ route('books.available') }}" class="info-chip"><i class="bi bi-book"></i>Voir les livres disponibles</a>
+    </section>
+
+    @if ($userLoans->isEmpty())
+        <div class="empty-state fade-up">
+            <h4>Vous n'avez aucun emprunt actif.</h4>
+            <p class="muted mb-0">Parcourez les livres disponibles pour commencer une nouvelle lecture.</p>
+        </div>
+    @else
+        <div class="table-shell fade-up">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Livre</th>
+                        <th>Date d'emprunt</th>
+                        <th>Echeance theorique</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($userLoans as $loan)
+                        <tr>
+                            <td>
+                                <strong>{{ $loan->book->title ?? 'Livre indisponible' }}</strong>
+                            </td>
+                            <td>{{ $loan->loan_date->format('d/m/Y') }}</td>
+                            <td>{{ $loan->loan_date->copy()->addDays(14)->format('d/m/Y') }}</td>
+                            <td>
+                                <form action="{{ route('loans.return', $loan->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-outline-brand btn-sm">Retourner</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @endif
 @endsection

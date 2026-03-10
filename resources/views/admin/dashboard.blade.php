@@ -1,74 +1,79 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="container">
-        <h1>Tableau de Bord Administrateur</h1>
+    <section class="hero-panel fade-up">
+        <span class="hero-kicker">Administration</span>
+        <h1>Pilotez la bibliotheque avec une vue d'ensemble immediate.</h1>
+        <p>Supervisez les livres, les lecteurs, les emprunts et les notifications depuis un tableau de bord unifie.</p>
+    </section>
 
-        <div class="row">
-            <!-- Section Total des Livres -->
-            <div class="col-md-4">
-                <div class="card text-white bg-primary mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">Total des Livres</h5>
-                        <p class="card-text">{{ $totalBooks }}</p>
-                        <a href="{{ route('admin.books.index') }}" class="btn btn-light">Gérer les Livres</a>
-                    </div>
+    <section class="metrics-grid">
+        <article class="metric-card fade-up">
+            <div class="metric-top">
+                <div>
+                    <div class="muted">Livres en catalogue</div>
+                    <div class="metric-value">{{ $totalBooks }}</div>
                 </div>
+                <span class="metric-icon"><i class="bi bi-book-half"></i></span>
             </div>
+            <a href="{{ route('admin.books.index') }}" class="btn btn-outline-brand btn-sm">Gerer les livres</a>
+        </article>
 
-            <!-- Section Total des Utilisateurs -->
-            <div class="col-md-4">
-                <div class="card text-white bg-secondary mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">Total des Utilisateurs</h5>
-                        <p class="card-text">{{ $totalUsers }}</p>
-                        <a href="{{ route('admin.users.index') }}" class="btn btn-light">Gérer les Utilisateurs</a>
-                    </div>
+        <article class="metric-card fade-up">
+            <div class="metric-top">
+                <div>
+                    <div class="muted">Utilisateurs</div>
+                    <div class="metric-value">{{ $totalUsers }}</div>
                 </div>
+                <span class="metric-icon"><i class="bi bi-people-fill"></i></span>
             </div>
+            <a href="{{ route('admin.users.index') }}" class="btn btn-outline-brand btn-sm">Gerer les utilisateurs</a>
+        </article>
 
-            <!-- Section Emprunts Actifs -->
-            <div class="col-md-4">
-                <div class="card text-white bg-success mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">Emprunts Actifs</h5>
-                        <p class="card-text">{{ $activeLoans }}</p>
-                       
-                    </div>
+        <article class="metric-card fade-up">
+            <div class="metric-top">
+                <div>
+                    <div class="muted">Emprunts actifs</div>
+                    <div class="metric-value">{{ $activeLoans }}</div>
                 </div>
+                <span class="metric-icon"><i class="bi bi-arrow-repeat"></i></span>
             </div>
-        </div>
+            <a href="{{ route('admin.books.management') }}" class="btn btn-outline-brand btn-sm">Voir le suivi</a>
+        </article>
+    </section>
 
-        <div class="row">
-            <!-- Section Notifications -->
-            <div class="col-md-4">
-                <div class="card text-white bg-warning mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">Notifications</h5>
-                        <a href="{{ route('admin.notifications.send') }}" class="btn btn-light">Envoyer des Notifications</a>
-                    </div>
+    <section class="actions-grid">
+        <article class="action-card fade-up">
+            <div class="action-top">
+                <div>
+                    <h3>Notifications</h3>
+                    <p class="muted mb-0">Envoyez des rappels ciblant les emprunts proches de l'echeance.</p>
                 </div>
+                <span class="action-icon"><i class="bi bi-bell-fill"></i></span>
             </div>
+            <a href="{{ route('admin.notifications.send') }}" class="btn btn-brand">Envoyer des notifications</a>
+        </article>
 
-            <!-- Section Auteurs -->
-            <div class="col-md-4">
-                <div class="card text-white bg-info mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">Auteurs</h5>
-                        <a href="{{ route('admin.authors.index') }}" class="btn btn-light">Gérer les Auteurs</a>
-                    </div>
+        <article class="action-card fade-up">
+            <div class="action-top">
+                <div>
+                    <h3>Auteurs</h3>
+                    <p class="muted mb-0">Maintenez un referentiel propre pour faciliter la recherche et le classement.</p>
                 </div>
+                <span class="action-icon"><i class="bi bi-pen"></i></span>
             </div>
+            <a href="{{ route('admin.authors.index') }}" class="btn btn-outline-brand">Gerer les auteurs</a>
+        </article>
 
-            <!-- Section Gestion des Livres -->
-            <div class="col-md-4">
-                <div class="card text-white bg-dark mb-3">
-                    <div class="card-body">
-                        <h5 class="card-title">Gestion des Livres</h5>
-                        <a href="{{ route('admin.books.management') }}" class="btn btn-light">Gestion des Livres</a>
-                    </div>
+        <article class="action-card fade-up">
+            <div class="action-top">
+                <div>
+                    <h3>Catalogue vivant</h3>
+                    <p class="muted mb-0">Controlez les disponibilites et les retours de livres en un coup d'oeil.</p>
                 </div>
+                <span class="action-icon"><i class="bi bi-stack"></i></span>
             </div>
-        </div>
-    </div>
+            <a href="{{ route('admin.books.management') }}" class="btn btn-soft">Ouvrir le suivi</a>
+        </article>
+    </section>
 @endsection

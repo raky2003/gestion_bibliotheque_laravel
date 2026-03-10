@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\AuthorController;
@@ -19,18 +20,32 @@ use App\Http\Controllers\NotificationController;
 |
 */
 
-Route::get('/login', [UserController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [UserController::class, 'login'])->name('login.handle');
-Route::get('/logout', [UserController::class, 'logout'])->name('logout');
-Route::get('/register', [UserController::class, 'showRegisterForm'])->name('register');
-Route::post('/register', [UserController::class, 'register'])->name('register.handle');
-// route pour editer son profil
-Route::get('/profile', [UserController::class, 'showProfile'])->name('profile.show');
-Route::post('/profile', [UserController::class, 'updateProfile'])->name('profile.update');
+Route::get('/', function () {
+    return view('welcome');
+});
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [UserController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [UserController::class, 'login'])->name('login.handle');
+    Route::get('/register', [UserController::class, 'showRegisterForm'])->name('register');
+    Route::post('/register', [UserController::class, 'register'])->name('register.handle');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/logout', [UserController::class, 'logout'])->name('logout');
+    Route::get('/profile', [UserController::class, 'showProfile'])->name('profile.show');
+    Route::post('/profile', [UserController::class, 'updateProfile'])->name('profile.update');
+
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+
+    Route::get('books/available', [BookController::class, 'availableBooks'])->name('books.available');
+    Route::post('books/{book}/borrow', [LoanController::class, 'borrow'])->name('books.borrow');
+    Route::post('loans/{loan}/return', [LoanController::class, 'returnBook'])->name('loans.return');
+    Route::get('loans/user', [LoanController::class, 'userLoans'])->name('loans.user');
+});
 
 //Routes pour les admin
-Route::group(['middleware' => 'admin'], function () {
-    Route::get('/admin/dashboard', [UserController::class, 'adminDashboard'])->name('admin.dashboard');
+Route::group(['middleware' => ['auth', 'admin']], function () {
     Route::get('/admin/dashboard', [UserController::class, 'dashboard'])->name('admin.dashboard');
 
 
@@ -70,24 +85,13 @@ Route::group(['middleware' => 'admin'], function () {
     Route::put('/admin/loans/{loan}', [LoanController::class, 'update'])->name('admin.loans.update');
     // routes pour afficher la liste des livres emprunter et disponible
     Route::get('/admin/books/management', [BookController::class, 'management'])->name('admin.books.management');
-    // envoie notifiactions
-    Route::get('/admin/notifications/send', [NotificationController::class, 'sendDueDateNotifications'])->name('admin.notifications.send');
+    Route::get('/admin/notifications/send', [NotificationController::class, 'showSendForm'])->name('admin.notifications.send');
+    Route::post('/admin/notifications/send', [NotificationController::class, 'sendDueDateNotifications'])->name('admin.notifications.dispatch');
 
 });
 
-Route::post('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
-
-// disponibilites livres
-Route::get('books/available', [BookController::class, 'availableBooks'])->name('books.available');
-// gestion emprunts
-Route::post('books/{book}/borrow', [LoanController::class, 'borrow'])->name('books.borrow');
-Route::post('loans/{loan}/return', [LoanController::class, 'returnBook'])->name('loans.return');
-Route::get('loans/user', [LoanController::class, 'userLoans'])->name('loans.user');
-//
-
-
 // Routes pour les lecteurs
-Route::group(['middleware' => 'lecteur'], function () {
+Route::group(['middleware' => ['auth', 'lecteur']], function () {
     Route::get('/lecteur/dashboard', [UserController::class, 'lecteurDashboard'])->name('lecteur.dashboard');
     Route::get('/notifications', [NotificationController::class, 'show'])->name('notifications.show');
 

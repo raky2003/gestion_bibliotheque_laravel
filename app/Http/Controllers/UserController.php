@@ -77,10 +77,13 @@ class UserController extends Controller
     }
 
     // Déconnecte l'utilisateur
-    public function logout()
+    public function logout(Request $request)
     {
         Auth::logout();
-        return redirect('/login');
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login');
     }
 
     // Détermine le chemin de redirection après la connexion

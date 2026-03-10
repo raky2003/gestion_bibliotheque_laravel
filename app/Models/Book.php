@@ -36,9 +36,7 @@ class Book extends Model
 
     public function isAvailable()
     {
-    
-        return !$this->is_borrowed;
+        return (bool) $this->available;
     }
 }
-
 

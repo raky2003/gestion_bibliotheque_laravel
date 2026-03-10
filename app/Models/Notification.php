@@ -25,4 +25,11 @@ class Notification extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function markAsRead(): void
+    {
+        $this->forceFill([
+            'read_at' => now(),
+        ])->save();
+    }
 }

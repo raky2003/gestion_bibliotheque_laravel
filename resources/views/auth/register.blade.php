@@ -3,71 +3,87 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inscription</title>
-    <!-- Inclusion de Bootstrap CSS -->
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f8f9fa;
-        }
-        .container {
-            max-width: 500px;
-            margin-top: 100px;
-        }
-        .form-container {
-            padding: 20px;
-            border-radius: 10px;
-            background-color: #ffffff;
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-        }
-    </style>
+    <title>Inscription | Gestion Bibliotheque</title>
+    <link href="{{ asset('vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/library-ui.css') }}" rel="stylesheet">
 </head>
-<body>
-    <div class="container">
-        <div class="form-container">
-            <h2 class="text-center mb-4">Inscription</h2>
+<body class="auth-shell">
+    <div class="auth-backdrop"></div>
+    <main class="auth-layout">
+        <section class="auth-card fade-up">
+            <div class="auth-showcase">
+                <div class="auth-brand">
+                    <img src="{{ asset('img/logo/lecture.jpg') }}" alt="Logo">
+                    <div>
+                        <strong>Bibliotheque vivante</strong>
+                        <span>Inscription lecteur</span>
+                    </div>
+                </div>
 
-            <!-- Message d'erreur -->
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                <div class="auth-copy">
+                    <span class="hero-kicker">Nouvel espace</span>
+                    <h1>Creez votre compte et commencez a suivre vos lectures des aujourd'hui.</h1>
+                    <p>Inscription rapide, emprunts simplifies et notifications automatiques sur vos retours de livres.</p>
                 </div>
-            @endif
 
-            <form method="POST" action="{{ route('register.handle') }}">
-                @csrf
-                <div class="form-group">
-                    <label for="name">Nom</label>
-                    <input type="text" class="form-control" id="name" name="name" placeholder="Entrez votre nom" value="{{ old('name') }}" required>
+                <div class="showcase-stats">
+                    <div>
+                        <strong>Rapide</strong>
+                        <span>Inscription en quelques secondes</span>
+                    </div>
+                    <div>
+                        <strong>Pratique</strong>
+                        <span>Suivi de vos livres</span>
+                    </div>
+                    <div>
+                        <strong>Clair</strong>
+                        <span>Interface modernisee</span>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label for="email">Email</label>
-                    <input type="email" class="form-control" id="email" name="email" placeholder="Entrez votre email" value="{{ old('email') }}" required>
-                </div>
-                <div class="form-group">
-                    <label for="password">Mot de passe</label>
-                    <input type="password" class="form-control" id="password" name="password" placeholder="Entrez votre mot de passe" required>
-                </div>
-                <div class="form-group">
-                    <label for="password_confirmation">Confirmez le mot de passe</label>
-                    <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" placeholder="Confirmez votre mot de passe" required>
-                </div>
-                <button type="submit" class="btn btn-primary btn-block">S'inscrire</button>
-            </form>
-
-            <div class="text-center mt-3">
-                <p>Déjà un compte? <a href="{{ route('login') }}">Se connecter</a></p>
             </div>
-        </div>
-    </div>
 
-    <!-- Inclusion de Bootstrap JS et jQuery -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+            <div class="auth-form-panel">
+                <div>
+                    <span class="hero-kicker text-dark" style="background: rgba(31,111,120,0.08);">Inscription</span>
+                    <h2>Creer un compte</h2>
+                    <p class="muted mb-0">Completez le formulaire pour acceder a votre espace lecteur.</p>
+                </div>
+
+                @if ($errors->any())
+                    <div class="alert alert-danger mb-0">
+                        <ul class="mb-0 pl-3">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('register.handle') }}">
+                    @csrf
+                    <div class="form-group">
+                        <label for="name">Nom complet</label>
+                        <input type="text" class="form-control" id="name" name="name" value="{{ old('name') }}" placeholder="Votre nom" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Adresse email</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ old('email') }}" placeholder="nom@exemple.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Mot de passe</label>
+                        <input type="password" class="form-control" id="password" name="password" placeholder="Au moins 8 caracteres" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password_confirmation">Confirmation</label>
+                        <input type="password" class="form-control" id="password_confirmation" name="password_confirmation" placeholder="Confirmez votre mot de passe" required>
+                    </div>
+                    <button type="submit" class="btn btn-brand btn-block">Creer mon compte</button>
+                </form>
+
+                <p class="mb-0">Deja inscrit ? <a class="auth-link" href="{{ route('login') }}">Se connecter</a></p>
+            </div>
+        </section>
+    </main>
 </body>
 </html>

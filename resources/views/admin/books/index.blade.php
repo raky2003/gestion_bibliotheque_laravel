@@ -1,53 +1,63 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <h1 class="mb-4">Liste des Livres</h1>
+    <section class="hero-panel fade-up">
+        <span class="hero-kicker">Catalogue admin</span>
+        <h2>Pilotez les livres du catalogue avec plus de lisibilite.</h2>
+        <p>Consultez les disponibilites, mettez a jour les fiches et supprimez les entrees obsoletes.</p>
+    </section>
 
-    <!-- Message de succès -->
     @if (session('success'))
-        <div class="alert alert-success alert-dismissible fade show" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-        </div>
+        <div class="alert alert-success fade-up">{{ session('success') }}</div>
     @endif
 
-    <!-- Lien pour ajouter un nouveau livre -->
-    <a href="{{ route('admin.books.create') }}" class="btn btn-primary mb-4">Ajouter un Nouveau Livre</a>
+    <section class="section-heading">
+        <div>
+            <h3>Liste des livres</h3>
+            <p class="muted mb-0">{{ $books->count() }} livre(s) dans le catalogue.</p>
+        </div>
+        <a href="{{ route('admin.books.create') }}" class="btn btn-brand">Ajouter un livre</a>
+    </section>
 
-    <!-- Tableau des livres -->
-    <div class="table-responsive">
+    <div class="table-shell fade-up">
         <table class="table table-hover">
-            <thead class="thead-dark">
+            <thead>
                 <tr>
                     <th>Titre</th>
                     <th>Auteur</th>
                     <th>Genre</th>
-                    <th>Date de publication</th>
-                    <th>Disponibilité</th>
+                    <th>Publication</th>
+                    <th>Disponibilite</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach ($books as $book)
+                @forelse ($books as $book)
                     <tr>
-                        <td>{{ $book->title }}</td>
-                        <td>{{ $book->author->name }}</td>
+                        <td><strong>{{ $book->title }}</strong></td>
+                        <td>{{ $book->author->name ?? 'Inconnu' }}</td>
                         <td>{{ $book->genre }}</td>
-                        <td>{{ $book->publication_date->format('d/m/Y') }}</td>
-                        <td>{{ $book->available ? 'Disponible' : 'Non disponible' }}</td>
+                        <td>{{ $book->publication_date?->format('d/m/Y') ?? 'N/A' }}</td>
                         <td>
-                            <a href="{{ route('admin.books.edit', $book->id) }}" class="btn btn-warning btn-sm">Modifier</a>
-                            <form action="{{ route('admin.books.destroy', $book->id) }}" method="POST" style="display:inline;">
+                            <span class="badge {{ $book->available ? 'badge-success' : 'badge-secondary' }}">
+                                {{ $book->available ? 'Disponible' : 'Indisponible' }}
+                            </span>
+                        </td>
+                        <td class="d-flex flex-wrap" style="gap: 8px;">
+                            <a href="{{ route('admin.books.edit', $book->id) }}" class="btn btn-outline-brand btn-sm">Modifier</a>
+                            <form action="{{ route('admin.books.destroy', $book->id) }}" method="POST" onsubmit="return confirm('Supprimer ce livre ?');">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
                             </form>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center muted">Aucun livre trouve.</td>
+                    </tr>
+                @endforelse
             </tbody>
         </table>
     </div>
-</div>
 @endsection

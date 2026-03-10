@@ -1,44 +1,44 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container">
-    <h2 class="main-title text-center">Tableau de Bord du Lecteur</h2>
+    <section class="hero-panel fade-up">
+        <span class="hero-kicker">Espace lecteur</span>
+        <h2>Votre bibliotheque personnelle, plus claire et plus rapide.</h2>
+        <p>Consultez les livres disponibles, suivez vos emprunts en cours et ne manquez plus aucune notification importante.</p>
+    </section>
 
-    <div class="row">
-        <!-- Section Livres Disponibles -->
-        <div class="col-md-6 mb-3">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Livres Disponibles</h5>
-                    <p class="card-text">Trouvez les livres disponibles dans notre bibliothèque.</p>
-                    <a href="{{ route('books.available') }}" class="btn btn-primary">Voir les livres disponibles</a>
+    <section class="actions-grid">
+        <article class="action-card fade-up">
+            <div class="action-top">
+                <div>
+                    <h3>Explorer les livres</h3>
+                    <p class="muted mb-0">Parcourez le catalogue et trouvez rapidement votre prochaine lecture.</p>
                 </div>
+                <span class="action-icon"><i class="bi bi-book"></i></span>
             </div>
-        </div>
+            <a href="{{ route('books.available') }}" class="btn btn-brand">Voir les livres disponibles</a>
+        </article>
 
-        <!-- Section Mes Livres Empruntés -->
-        <div class="col-md-6 mb-3">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Mes Livres Empruntés</h5>
-                    <p class="card-text">Consultez les livres que vous avez empruntés.</p>
-                    <a href="{{ route('loans.user') }}" class="btn btn-success">Voir mes emprunts</a>
+        <article class="action-card fade-up">
+            <div class="action-top">
+                <div>
+                    <h3>Mes emprunts</h3>
+                    <p class="muted mb-0">Retrouvez les titres actuellement empruntes et leurs dates de retour.</p>
                 </div>
+                <span class="action-icon"><i class="bi bi-journal-check"></i></span>
             </div>
-        </div>
-    </div>
+            <a href="{{ route('loans.user') }}" class="btn btn-outline-brand">Voir mes emprunts</a>
+        </article>
 
-    <!-- Section Notifications -->
-    <div class="row">
-        <div class="col-md-12">
-            <div class="card">
-                <div class="card-body">
-                    <h5 class="card-title">Notifications</h5>
-                    <p class="card-text">Consultez vos notifications récentes.</p>
-                    <a href="{{ route('notifications.show') }}" class="btn btn-warning">Voir les notifications</a>
+        <article class="action-card fade-up">
+            <div class="action-top">
+                <div>
+                    <h3>Notifications</h3>
+                    <p class="muted mb-0">Consultez vos rappels de retour et les messages recents.</p>
                 </div>
+                <span class="action-icon"><i class="bi bi-bell"></i></span>
             </div>
-        </div>
-    </div>
-</div>
+            <a href="{{ route('notifications.show') }}" class="btn btn-soft">Ouvrir mes notifications</a>
+        </article>
+    </section>
 @endsection
