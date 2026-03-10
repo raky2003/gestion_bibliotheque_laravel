@@ -5,11 +5,6 @@ Le projet permet de gerer les **utilisateurs**, **auteurs**, **livres**, **empru
 
 ## Demo visuelle
 
-### Ecran principal
-
-<p align="center">
-  <img src="public/img/screenshot/ss2.png" alt="Capture d'ecran principale de l'application" width="900">
-</p>
 
 ### Galerie
 
